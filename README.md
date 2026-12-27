@@ -2,7 +2,7 @@
 
 An AI that lives through one week, sleeps seven nights and dreams. Then it takes an exam, to see if sleep made it smarter.
 
-**The first real run is in progress. The results and the dreams will be added when it is finished.**
+**This project is paused.** The code and its tests work, but no full run has been finished yet, so there are no results to show.
 
 By day it hears what Zara says, an invented woman who is opening a cafe in Gilgit ([week.txt](week.txt)). At night:
 
