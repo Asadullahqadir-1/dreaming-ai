@@ -34,11 +34,19 @@ class Model:
 
     def ask(self, system: str, text: str, shape: dict, limit: int = 700) -> dict | None:
         """The reply as JSON in the wanted shape, or None when the model did not manage it."""
-        key = hashlib.sha256(json.dumps([self.name, self.seed, system, text, shape, limit]).encode()).hexdigest()
+        for again in range(2):  # a small model sometimes repeats itself without end, but hardly ever twice
+            reply = self._ask(system, text, shape, limit, self.seed + 1000 * again)
+            if reply is not None:
+                return reply
+        self.failed += 1
+        return None
+
+    def _ask(self, system, text, shape, limit, seed) -> dict | None:
+        key = hashlib.sha256(json.dumps([self.name, seed, system, text, shape, limit]).encode()).hexdigest()
         entry = self.replies.get(key)
         if entry is None:
             began = time.perf_counter()
-            entry = {"key": key, "text": self._send(system, text, shape, limit)}
+            entry = {"key": key, "text": self._send(system, text, shape, limit, seed)}
             entry["seconds"] = round(time.perf_counter() - began, 1)
             self.replies[key] = entry
             if self.saved:
@@ -51,14 +59,14 @@ class Model:
         except ValueError:
             reply = None
         if not isinstance(reply, dict) or any(name not in reply for name in shape["required"]):
-            self.failed += 1
+            print(f"  (broken reply: {entry['text'][:300]!r} ... {entry['text'][-200:]!r})", flush=True)
             return None
         return reply
 
-    def _send(self, system, text, shape, limit):
+    def _send(self, system, text, shape, limit, seed):
         body = {"model": self.name, "stream": False, "format": shape,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": text}],
-                "options": {"temperature": 0.3, "seed": self.seed, "num_ctx": 8192, "num_predict": limit}}
+                "options": {"temperature": 0.3, "seed": seed, "num_ctx": 8192, "num_predict": limit}}
         if self.think:
             body["think"] = False
         request = urllib.request.Request(self.url + "/api/chat", json.dumps(body).encode(),
@@ -70,7 +78,7 @@ class Model:
             message = error.read().decode("utf-8", "replace")
             if self.think and "think" in message:  # this model has no thinking to switch off
                 self.think = False
-                return self._send(system, text, shape, limit)
+                return self._send(system, text, shape, limit, seed)
             raise RuntimeError(f"Ollama says: {message[:300]}") from error
 
 

@@ -28,8 +28,8 @@ Then describe the dream as a short, strange picture made of the same memories.""
 CHECK = """You check ideas from a dream. You get memories and one idea.
 Say "yes" only if the memories show that the idea is true. Say "no" if it is a guess, wrong, or only repeats one memory."""
 
-REPLAY_SHAPE = shape(facts=many(shape(text=TEXT, sources=many(TEXT), replaces=many(TEXT)), 10))
-DREAM_SHAPE = shape(idea=TEXT, sources=many(TEXT), title=TEXT, story=TEXT, place=one_of(*PLACES),
+REPLAY_SHAPE = shape(facts=many(shape(text=TEXT, sources=many(TEXT, 6), replaces=many(TEXT, 3)), 10))
+DREAM_SHAPE = shape(idea=TEXT, sources=many(TEXT, 5), title=TEXT, story=TEXT, place=one_of(*PLACES),
                     things=many(one_of(*THINGS), 5), mood=one_of(*MOODS))
 CHECK_SHAPE = shape(reason=TEXT, verdict=one_of("yes", "no"))
 

@@ -125,6 +125,13 @@ def test_the_sleeping_part_never_sees_the_exam():
     assert experiment.report(result)
 
 
+def test_a_broken_reply_is_asked_for_once_more(monkeypatch):
+    model, seeds = Model(), []
+    monkeypatch.setattr(model, "_send", lambda *a: (seeds.append(a[-1]), '{"answer": "x' if len(seeds) < 2 else '{"answer": "x"}')[1])
+    assert model.ask("s", "t", shape(answer=TEXT)) == {"answer": "x"}
+    assert len(set(seeds)) == 2 and model.failed == 0
+
+
 @pytest.mark.parametrize("name, value", [("OLLAMA_URL", "https://api.openai.com"), ("OLLAMA_MODEL", "big:cloud")])
 def test_paid_services_are_refused(monkeypatch, name, value):
     monkeypatch.setenv(name, value)

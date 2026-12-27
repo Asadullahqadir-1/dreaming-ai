@@ -116,11 +116,13 @@ def main() -> None:
         ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
     began = time.time()
     try:
-        result = run(model, read_week(os.path.join(HERE, "week.txt")),
-                     json.load(open(os.path.join(HERE, "exam.json"), encoding="utf-8")), save)
+        week = read_week(os.path.join(HERE, "week.txt"))
+        nights = int(os.getenv("NIGHTS") or 7)  # fewer nights are only for trying things out
+        result = run(model, {day: lines for day, lines in week.items() if day <= nights},
+                     [] if nights < 7 else json.load(open(os.path.join(HERE, "exam.json"), encoding="utf-8")), save)
     except (OSError, RuntimeError) as error:
         sys.exit(f"\nStopped: {error}\nOpen Ollama and start this again. It goes on where it stopped.")
-    print("\n" + report(result) + f"\n\nFinished in {(time.time() - began) / 60:.0f} minutes. Saved in {path}")
+    print(("\n" + report(result) if result["exams"]["awake"]["of"] else "") + f"\n\nFinished in {(time.time() - began) / 60:.0f} minutes. Saved in {path}")
 
 
 if __name__ == "__main__":

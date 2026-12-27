@@ -7,6 +7,9 @@ on:
       model:
         description: Model from ollama.com
         default: qwen2.5:3b
+      nights:
+        description: 7 for the real run with the exams, fewer to try things out
+        default: "7"
 permissions:
   contents: read
 jobs:
@@ -19,6 +22,7 @@ jobs:
         seed: [1, 2, 3]
     env:
       MODEL: ${{ inputs.model }}
+      NIGHTS: ${{ inputs.nights }}
       MODEL_SEED: ${{ matrix.seed }}
     steps:
       - uses: actions/checkout@v4
